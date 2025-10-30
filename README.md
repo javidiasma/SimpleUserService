@@ -48,7 +48,7 @@ docker-compose logs db
 docker-compose down
 
 # Optionally remove the volume to start fresh
-docker volume rm your_project_name_postgres_data
+docker volume rm avaairportproject_postgres_data
 
 # Recreate and start containers
 docker-compose up -d
