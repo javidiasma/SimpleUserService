@@ -1,0 +1,47 @@
+version: "3.8"
+services:
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    depends_on:
+      db:
+        condition: service_healthy
+
+    restart: unless-stopped
+  db:
+    container_name: postgres_db
+    image: postgres:16-alpine
+    restart: always
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: avaairport
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U admin -d avaairport" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+  adminer:
+    image: adminer
+    container_name: adminer
+    restart: always
+    ports:
+      - "8050:8080"
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin
+    ports:
+      - "8060:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: myapp@avaairport.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+volumes:
+  postgres_data:
